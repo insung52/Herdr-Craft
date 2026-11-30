@@ -1,6 +1,9 @@
 # Only the Minecraft design is tracked; everything else in the Herdr config stays out.
 /*
 !/.gitignore
+!/README.md
+!/SETUP.md
+!/claude/
 !/layouts/
 /layouts/*
 !/layouts/minecraft.json

@@ -25,6 +25,12 @@ function psRun(name, scriptArgs, opts) {
   return exec(PS, ["-NoProfile", "-Command", `& ~\\.config\\herdr-app\\data\\claude-restore\\${name} ${a}`], { ...opts, on: PC });
 }
 const script = () => `${appHome()}/data/claude-restore/herdr-restore.ps1`;
+// Shared copies of this layout come without the restore/restart scripts: then the house has no
+// menu and nothing runs in the background (no snapshots, no boot restore, no failure warnings).
+async function restoreInstalled() {
+  const f = IS_WIN ? script() : `${appHome()}/data/claude-restore/herdr-restore.py`;
+  return (await readTextFile(f).catch(() => null)) != null;
+}
 // ── restart outdated sessions (per machine) — logic copied unchanged from my-status ──
 const restartScript = () => `${appHome()}/data/claude-restore/herdr-restart.ps1`;
 const machineOf = (t) => (String(t.address ?? "").includes("/") ? String(t.address).split("/")[0] : "");
@@ -159,8 +165,10 @@ export default class McStatus extends View {
       this.vclock = (this.vclock ?? 0) + (this.fast ? 100 : 400);
       cx.notify();
     });
-    cx.timer.every(SNAPSHOT_MS, (cx) => { if (!this.busy) cx.spawn(async () => { await runScript("snapshot").catch(() => null); }); });
+    cx.timer.every(SNAPSHOT_MS, (cx) => { if (!this.busy && this.hasRestore) cx.spawn(async () => { await runScript("snapshot").catch(() => null); }); });
     cx.spawn(async (cx) => {
+      this.hasRestore = await restoreInstalled(); cx.notify();
+      if (!this.hasRestore) return;                      // no scripts on this computer: nothing to restore
       const boot = await bootId();
       if (!boot) return;
       const prev = await readTextFile(bootFile()).catch(() => null);
@@ -461,9 +469,9 @@ export default class McStatus extends View {
       .child(skyLife(W, night))
       .child(scenery(W, RIGHT_W))
       .child(ground())
-      .child(div().id("house").absolute().left(10).bottom(GROUND_H).cursor_pointer()
-        .tooltip("집: 복구 · 리부트")
-        .on_click((_e, cx) => { this.menuOpen = !this.menuOpen; this.armed = null; cx.notify(); })
+      .child(div().id("house").absolute().left(10).bottom(GROUND_H).when(this.hasRestore, (el) => el.cursor_pointer())
+        .tooltip(this.hasRestore ? "집: 복구 · 리부트" : "집 (복구 스크립트가 없는 컴퓨터)")
+        .on_click((_e, cx) => { if (!this.hasRestore) return; this.menuOpen = !this.menuOpen; this.armed = null; cx.notify(); })
         .child(image("mods/mc-status/art/house.svg").w(48).h(48))
         .when(this.busy || Object.values(this.restarting ?? {}).some(Boolean), (el) => el.child(image(this.busy ? `${ICONS}/totem.svg` : "mods/mc-status/art/bed.svg").size(16)
           .absolute().left(16).top(-14).opacity(Math.floor(Date.now() / 400) % 2 ? 1 : 0.35))))
@@ -482,7 +490,7 @@ export default class McStatus extends View {
             `${ICONS}/${night ? "moon" : "sun"}.svg`, "Switch the sky: day / night"))
           // The command palette is a command block.
           .child(this.button("palette", "", () => run("app.palette"), false, `${ICONS}/command-block.svg`, D.hint))))
-      .when(this.menuOpen, (el) => el.child(this.houseMenu()));
+      .when(this.menuOpen && this.hasRestore, (el) => el.child(this.houseMenu()));
   }
 
   // The HUD, centred like the game's: health (7d) left, hunger (5h) right, the XP bar under them.
