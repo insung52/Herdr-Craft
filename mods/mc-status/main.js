@@ -385,7 +385,8 @@ export default class McStatus extends View {
     const { zone, sev } = paceZone(l.used, l.resets, periodSec);
     if (zone !== "ok") { this.hudLive = true; this.fast = true; }
     const tick = Math.floor((this.vclock ?? 0) / 100);
-    const jitter = (i) => { const h = ((i + 1) * 2654435761 + tick * 40503) >>> 0; return (h % 3) - 1; };
+    // (the old hash added tick * 40503, a multiple of 3, so "% 3" never saw the tick: the pips froze mid-jitter)
+    const jitter = (i) => { let h = Math.imul(i + 1, 2654435761) ^ Math.imul(tick + 1, 40499); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return ((h >>> 0) % 3) - 1; };
     const now = Date.now();
     const H = pip === "heart" ? 16 : 18;
     let pips = Array.from({ length: 10 }, (_, i) => {
