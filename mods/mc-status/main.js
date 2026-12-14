@@ -11,7 +11,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { META } from "./art/cats8/meta.js";
 import { spaces, agents, terminals, theme, run, window, keys, exec, hc, appHome, readTextFile, writeTextFile, notify, checking, layout, settings, shared, focused } from "herdr";
 
-const PS = "pwsh";
+const PS = "powershell"; // Windows PowerShell 5.1 ships with every Windows (pwsh may be missing)
 const SNAPSHOT_MS = 120000;
 // The restore/restart scripts live on the Windows PC. A Herdr window on another OS (the MacBook)
 // runs them on that PC through its machine entry instead of locally.
