@@ -153,3 +153,7 @@ herdr-app do layout.switch --name <4단계에서 기록한 레이아웃>
 ```
 
 statusline을 바꿨다면 `~/.claude/settings.json`의 `statusLine`을 원래 값으로 되돌리세요. 파일까지 지우려면 `HOME_DIR`에서 `git ls-files`에 나오는 파일과 `.git` 폴더를 지우면 됩니다. 지우기 전에 사용자에게 확인을 받으세요.
+
+## Claude session restore (reboot recovery / restart outdated sessions)
+Copy `claude-restore/*` to `~/.config/herdr-app/data/claude-restore/` on each computer (Windows uses the .ps1 files, macOS/Linux uses herdr-restore.py). The mc-status mod then snapshots sessions and offers the restore button. `map.json` is created locally and is not tracked.
+

@@ -16,3 +16,6 @@
 !/mods/mc-*/
 gpui-kit.d.ts
 __pycache__/
+
+# Claude session restore scripts (copy into data/claude-restore/ on each computer; map.json stays local)
+!/claude-restore/
